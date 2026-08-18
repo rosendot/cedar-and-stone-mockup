@@ -994,6 +994,30 @@ a { color: inherit; }
    the frame, and a centred crop cuts heads off on wide screens. */
 .hero .img-slot > img,
 .page-hero .img-slot > img { object-position: center 28%; }
+
+/* ----- Hero background video -----
+   The poster and the video are stacked in the same box and cropped the same
+   way, so the swap is invisible: the video fades in over the still once it can
+   play through. Both inherit the 28% anchor above. */
+.video-slot > .video-poster,
+.video-slot > .video-media {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+}
+.video-slot > .video-media {
+  opacity: 0;
+  transition: opacity .6s ease-in;
+}
+.video-slot.video-ready > .video-media { opacity: 1; }
+
+/* Someone who has asked for less motion gets the still. This hides the
+   element; the matching check in VideoSlot.astro is what skips the download,
+   by never attaching the src. */
+@media (prefers-reduced-motion: reduce) {
+  .video-slot > .video-media { display: none; }
+}
 /* Caption describing the photo that belongs here. Hidden once a real image
    is supplied. */
 .img-slot .slot-label {

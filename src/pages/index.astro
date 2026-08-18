@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ImageSlot from "../components/ImageSlot.astro";
+import VideoSlot from "../components/VideoSlot.astro";
 import ProcessSteps from "../components/ProcessSteps.astro";
 import TestimonialCards from "../components/TestimonialCards.astro";
 import BeforeAfter from "../components/BeforeAfter.astro";
@@ -122,9 +123,10 @@ const gallery = [
 <Layout title="Cedar &amp; Stone Landscape Co. — Central Oregon">
   <!-- ===================== HERO ===================== -->
   <section class="hero" id="top">
-    <ImageSlot
-      src="/photos/hero-backyard.webp"
-      alt="A dry-laid flagstone patio edged with basalt retaining walls, lavender and ornamental grasses backlit by low evening sun, with ponderosa pines and the Cascade foothills beyond"
+    <VideoSlot
+      src="/video/hero-crew.mp4"
+      poster="/photos/hero-crew-poster.webp"
+      label="Two Cedar & Stone landscapers at work in a Central Oregon backyard — one wheeling bags of mulch across freshly graded soil to a second who is kneeling to plant a young tree, with a cedar fence and ponderosa pines behind"
     />
     <div class="scrim"></div>
     <div class="hero-inner">

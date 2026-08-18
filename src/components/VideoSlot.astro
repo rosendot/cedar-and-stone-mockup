@@ -1,0 +1,88 @@
+---
+/**
+ * Background video for a hero, with a still poster underneath.
+ *
+ * Sibling to ImageSlot — same `.img-slot` box so the hero CSS positions it
+ * identically. The poster shows immediately and the video fades in over it
+ * once it can play through, so the hero is never empty and never pops.
+ *
+ * Decorative only: muted + autoplay + loop + playsinline is the one
+ * combination every browser allows to start without a user gesture. iOS also
+ * requires `playsinline` or it takes the video fullscreen.
+ *
+ * Anyone who has asked their OS for less motion gets the poster and no video —
+ * handled in cedar.css, which also hard-stops the download.
+ */
+interface Props {
+  /** Video URL (MP4/H.264 — plays everywhere). */
+  src: string;
+  /** Still shown before the video plays, and the only thing shown when the
+      visitor prefers reduced motion. */
+  poster: string;
+  /** Describes the scene for assistive tech, like ImageSlot's alt. */
+  label?: string;
+  class?: string;
+  id?: string;
+}
+
+const { src, poster, label, class: className = "", id } = Astro.props;
+const classes = ["img-slot", "has-image", "video-slot", className].filter(Boolean).join(" ");
+---
+
+<div class={classes} id={id} data-video-slot>
+  <img class="video-poster" src={poster} alt={label ?? ""} fetchpriority="high" decoding="async" />
+  {/* No `src` here on purpose — the browser fetches a src'd <video> even when
+      CSS hides it, so the URL lives in data-src and the script attaches it
+      only once motion is allowed. */}
+  <video
+    class="video-media"
+    data-src={src}
+    poster={poster}
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="none"
+    aria-hidden="true"
+    tabindex="-1"
+  ></video>
+</div>
+
+<script>
+  // Start the video only after the page has loaded, so it never competes with
+  // the poster, the fonts, or the CSS for bandwidth — the hero looks finished
+  // long before the video is needed. `preload="none"` in the markup keeps the
+  // browser from touching it until this runs.
+  const start = () => {
+    for (const slot of document.querySelectorAll("[data-video-slot]")) {
+      const video = slot.querySelector("video");
+      if (!video) continue;
+
+      // Respect the OS reduced-motion setting: leave the poster up. Returning
+      // before the src is attached is what actually skips the download — a
+      // hidden <video> that already has a src still gets fetched.
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+
+      const url = video.dataset.src;
+      if (!url) continue;
+      video.src = url;
+
+      // Reveal only once it can play without stalling, so a slow connection
+      // shows the poster rather than a stuttering first second.
+      video.addEventListener(
+        "canplaythrough",
+        () => slot.classList.add("video-ready"),
+        { once: true }
+      );
+
+      video.preload = "auto";
+      video.load();
+      // Autoplay can still be refused (low power mode, data saver). That's
+      // fine — the poster stays, so ignore the rejection.
+      video.play().catch(() => {});
+    }
+  };
+
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start, { once: true });
+</script>

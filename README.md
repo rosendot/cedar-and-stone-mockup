@@ -74,6 +74,29 @@ There are **40 slots** across the five pages. To drop in a real photo, pass
 The placeholder styling falls away automatically once `src` is set. Put files
 in `public/` and reference them by absolute path.
 
+### The home hero is a video
+
+`/` is the exception: its hero uses
+[`VideoSlot.astro`](src/components/VideoSlot.astro) rather than `ImageSlot` —
+a muted, looping background clip of two crew members planting, with a poster
+still underneath.
+
+```astro
+<VideoSlot
+  src="/video/hero-crew.mp4"
+  poster="/photos/hero-crew-poster.webp"
+  label="Two landscapers at work…"
+/>
+```
+
+The poster carries the alt text and shows immediately; the video fades in over
+it once it can play through, and never downloads at all for anyone whose OS
+asks for reduced motion. Every other hero on the site is still a photo.
+
+Regenerating or replacing the clip — prompt, encode settings, and the
+`prefers-reduced-motion` gotcha — is documented in
+`.claude/plans/gemini-video-generation.md` at the workspace root.
+
 ## Brand assets
 
 The mark is a dry-stack retaining wall cresting into planting, with one sienna
