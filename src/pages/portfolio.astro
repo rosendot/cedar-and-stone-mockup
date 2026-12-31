@@ -141,10 +141,10 @@ const projects = [
       <div class="lb-grid" id="lbGrid">
         {
           projects.map((p) => (
-            <div class="lb-thumb" data-cap={p.full} data-ratio={p.ratio}>
+            <button type="button" class="lb-thumb" data-cap={p.full} data-ratio={p.ratio}>
               <ImageSlot ratio={p.ratio} label={p.slot} src={p.src} alt={p.alt} />
               <span class="cap">{p.cap}</span>
-            </div>
+            </button>
           ))
         }
       </div>
@@ -188,7 +188,7 @@ const projects = [
   <CtaBanner />
 
   <!-- ===================== LIGHTBOX OVERLAY ===================== -->
-  <div class="lightbox-overlay" id="lightbox" aria-hidden="true">
+  <div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
     <div class="frame">
       <button class="lb-close" id="lbClose" aria-label="Close">×</button>
       <button class="lb-prev" id="lbPrev" aria-label="Previous">‹</button>
@@ -215,6 +215,7 @@ const projects = [
 
   if (thumbs.length && overlay && cap && view && lbImg) {
     let idx = 0;
+    let opener: HTMLElement | null = null;
 
     const showAt = (i: number) => {
       idx = (i + thumbs.length) % thumbs.length;
@@ -238,11 +239,14 @@ const projects = [
       overlay.classList.add("open");
       overlay.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
+      opener = thumbs[i];
+      document.getElementById("lbClose")?.focus();
     };
     const close = () => {
       overlay.classList.remove("open");
       overlay.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
+      opener?.focus({ preventScroll: true });
     };
 
     thumbs.forEach((t, i) => t.addEventListener("click", () => open(i)));
@@ -263,6 +267,13 @@ const projects = [
       if (e.key === "Escape") close();
       if (e.key === "ArrowLeft") showAt(idx - 1);
       if (e.key === "ArrowRight") showAt(idx + 1);
+      if (e.key === "Tab") {
+        // Keep keyboard focus inside the open viewer.
+        e.preventDefault();
+        const btns = Array.from(overlay.querySelectorAll<HTMLElement>("button"));
+        const at = btns.indexOf(document.activeElement as HTMLElement);
+        btns[(at + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
+      }
     });
   }
 
@@ -295,6 +306,8 @@ const projects = [
     }
     function reset() {
       clearInterval(timer);
+      // No autoplay for visitors who asked for less motion; arrows still work.
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       timer = setInterval(() => go(i + 1), 6500);
     }
 
